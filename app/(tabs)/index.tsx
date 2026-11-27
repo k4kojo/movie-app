@@ -1,12 +1,12 @@
-import MovieCard from "@/components/MovieCard";
-import SearchBar from "@/components/SearchBar";
-import TrendingCard from "@/components/TrendingCard";
-import { icons } from "@/constants/icons";
-import { images } from "@/constants/images";
-import { fetchPopularMovies } from "@/services/api";
-import { getTrendingMovies } from "@/services/appwrite";
-import useFetch from "@/services/useFetch";
-import { useRouter } from "expo-router";
+import MovieCard from '@/components/MovieCard';
+import SearchBar from '@/components/SearchBar';
+import TrendingCard from '@/components/TrendingCard';
+import { icons } from '@/constants/icons';
+import { images } from '@/constants/images';
+import { fetchPopularMovies } from '@/services/api';
+import { getTrendingMovies } from '@/services/appwrite';
+import useFetch from '@/services/useFetch';
+import { useRouter } from 'expo-router';
 import {
   ActivityIndicator,
   FlatList,
@@ -14,7 +14,7 @@ import {
   ScrollView,
   Text,
   View,
-} from "react-native";
+} from 'react-native';
 
 export default function Index() {
   const router = useRouter();
@@ -31,8 +31,8 @@ export default function Index() {
     error: moviesError,
   } = useFetch(() =>
     fetchPopularMovies({
-      query: "",
-    })
+      query: '',
+    }),
   );
 
   return (
@@ -41,7 +41,7 @@ export default function Index() {
       <ScrollView
         className="flex-1 px-5"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ minHeight: "100%", paddingBottom: 10 }}
+        contentContainerStyle={{ minHeight: '100%', paddingBottom: 10 }}
       >
         <Image source={icons.logo} className="w-12 h-10 mt-20 mb-5 mx-auto" />
 
@@ -53,7 +53,7 @@ export default function Index() {
           <View className="flex-1 mt-5">
             <SearchBar
               onPress={() => {
-                router.push("/search");
+                router.push('/search');
               }}
               placeholder="Search movies or TV shows"
             />
@@ -69,7 +69,7 @@ export default function Index() {
                   renderItem={({ item, index }) => (
                     <TrendingCard movie={item} index={index} />
                   )}
-                  keyExtractor={(item) => item.movie_id.toString()}
+                  keyExtractor={(item) => item.$id}
                   horizontal
                   ItemSeparatorComponent={() => {
                     return <View className="w-4" />;
@@ -94,7 +94,7 @@ export default function Index() {
                 keyExtractor={(item) => item.id.toString()}
                 numColumns={3}
                 columnWrapperStyle={{
-                  justifyContent: "flex-start",
+                  justifyContent: 'flex-start',
                   gap: 20,
                   marginBottom: 10,
                   paddingRight: 5,
