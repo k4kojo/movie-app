@@ -1,20 +1,20 @@
-import MovieCard from "@/components/MovieCard";
-import SearchBar from "@/components/SearchBar";
-import SmallMovieCard from "@/components/SmallMovieCard";
-import { icons } from "@/constants/icons";
-import { images } from "@/constants/images";
+import MovieCard from '@/components/MovieCard';
+import SearchBar from '@/components/SearchBar';
+import SmallMovieCard from '@/components/SmallMovieCard';
+import { icons } from '@/constants/icons';
+import { images } from '@/constants/images';
 import {
   fetchPopularMovies,
   fetchTopRatedMovies,
   fetchUpcomingMovies,
-} from "@/services/api";
-import { updateSearchCount } from "@/services/appwrite";
-import useFetch from "@/services/useFetch";
-import React, { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Image, Text, View } from "react-native";
+} from '@/services/api';
+import { updateSearchCount } from '@/services/appwrite';
+import useFetch from '@/services/useFetch';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, Image, Text, View } from 'react-native';
 
 const Search = () => {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
 
   const {
     data: movies,
@@ -25,16 +25,12 @@ const Search = () => {
   } = useFetch(() =>
     fetchPopularMovies({
       query: searchQuery,
-    })
+    }),
   );
 
-  const { data: topRated, error: topRatedError } = useFetch(() =>
-    fetchTopRatedMovies({ page: 1 })
-  );
+  const { data: topRated } = useFetch(() => fetchTopRatedMovies({ page: 1 }));
 
-  const { data: upcoming, error: upcomingError } = useFetch(() =>
-    fetchUpcomingMovies({ page: 1 })
-  );
+  const { data: upcoming } = useFetch(() => fetchUpcomingMovies({ page: 1 }));
 
   useEffect(() => {
     const timeoutId = setTimeout(async () => {
@@ -46,13 +42,13 @@ const Search = () => {
     }, 500);
 
     return () => clearTimeout(timeoutId);
-  }, [searchQuery]);
+  }, [searchQuery, loadMovies, reset]);
 
   useEffect(() => {
     if (movies?.length > 0 && movies?.[0]) {
       updateSearchCount(searchQuery, movies[0]);
     }
-  }, [movies]);
+  }, [movies, searchQuery]);
 
   return (
     <View className="flex-1 bg-primary">
@@ -64,7 +60,7 @@ const Search = () => {
         keyExtractor={(item) => item.id.toString()}
         numColumns={3}
         columnWrapperStyle={{
-          justifyContent: "space-between",
+          justifyContent: 'space-between',
           marginVertical: 15,
         }}
         contentContainerStyle={{ padding: 15, paddingBottom: 100 }}
@@ -155,7 +151,7 @@ const Search = () => {
               searchQuery.trim() &&
               movies?.length > 0 && (
                 <Text className="text-xl text-white font-bold">
-                  Search Results for{" "}
+                  Search Results for{' '}
                   <Text className="text-accent">{searchQuery}</Text>
                 </Text>
               )}

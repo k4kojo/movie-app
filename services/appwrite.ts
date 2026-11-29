@@ -1,14 +1,25 @@
-import { Client, Databases, ID, Query } from 'react-native-appwrite';
+import {
+  Client,
+  Databases,
+  ID,
+  Models,
+  Query,
+  TablesDB,
+} from 'react-native-appwrite';
 import { TMDB_CONFIG } from './api';
 
 const DATABASE_ID = process.env.EXPO_PUBLIC_APPWRITE_DATABASE_ID!;
 const COLLECTION_ID = process.env.EXPO_PUBLIC_APPWRITE_COLLECTION_ID!;
+const SAVED_MOVIES_TABLE_ID: string =
+  process.env.EXPO_PUBLIC_APPWRITE_SAVED_MOVIES_TABLE_ID!;
 
 const client = new Client()
   .setEndpoint('https://fra.cloud.appwrite.io/v1')
   .setProject(process.env.EXPO_PUBLIC_APPWRITE_PROJECT_ID!);
 
 const database = new Databases(client);
+
+const tablesDB = new TablesDB(client);
 
 export const updateSearchCount = async (query: string, movie: Movie) => {
   try {
@@ -59,4 +70,15 @@ export const getTrendingMovies = async (): Promise<
     }
     return undefined;
   }
+};
+
+type savedMovieRow = Models.Row & SavedMovie;
+
+export const fetchSavedMovies = async (): Promise<savedMovieRow[]> => {
+  const result = await tablesDB.listRows<savedMovieRow>({
+    databaseId: DATABASE_ID,
+    tableId: SAVED_MOVIES_TABLE_ID,
+  });
+
+  return result.rows;
 };
