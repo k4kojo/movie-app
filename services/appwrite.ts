@@ -1,4 +1,5 @@
 import {
+  Account,
   Client,
   Databases,
   ID,
@@ -20,6 +21,24 @@ const client = new Client()
 const database = new Databases(client);
 
 const tablesDB = new TablesDB(client);
+const account: Account = new Account(client);
+
+export const ensureSession = async (): Promise<void> => {
+  try {
+    await account.get();
+  } catch (error: unknown) {
+    if (
+      typeof error !== 'object' ||
+      error === null ||
+      !('code' in error) ||
+      error.code !== 401
+    ) {
+      throw error;
+    }
+
+    await account.createAnonymousSession();
+  }
+};
 
 export const updateSearchCount = async (query: string, movie: Movie) => {
   try {
@@ -74,11 +93,47 @@ export const getTrendingMovies = async (): Promise<
 
 type savedMovieRow = Models.Row & SavedMovie;
 
+export const saveMovie = async (
+  movie: MovieDetails,
+): Promise<savedMovieRow> => {
+  await ensureSession();
+
+  const data: SavedMovie = {
+    movie_id: movie.id,
+    title: movie.title,
+    poster_url: movie.poster_path
+      ? `${TMDB_CONFIG.IMAGE_BASE_URL}${movie.poster_path}`
+      : null,
+  };
+
+  return tablesDB.createRow<savedMovieRow>({
+    databaseId: DATABASE_ID,
+    tableId: SAVED_MOVIES_TABLE_ID,
+    rowId: ID.unique(),
+    data,
+  });
+};
+
 export const fetchSavedMovies = async (): Promise<savedMovieRow[]> => {
+  await ensureSession();
+
   const result = await tablesDB.listRows<savedMovieRow>({
     databaseId: DATABASE_ID,
     tableId: SAVED_MOVIES_TABLE_ID,
   });
 
   return result.rows;
+};
+
+export const isMovieSaved = async (movieId: number): Promise<boolean> => {
+  await ensureSession();
+
+  const result: Models.RowList<savedMovieRow> =
+    await tablesDB.listRows<savedMovieRow>({
+      databaseId: DATABASE_ID,
+      tableId: SAVED_MOVIES_TABLE_ID,
+      queries: [Query.equal('movie_id', movieId), Query.limit(1)],
+    });
+
+  return result.rows.length > 0;
 };
