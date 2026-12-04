@@ -1,20 +1,27 @@
-import MovieCard from '@/components/MovieCard';
-import SearchBar from '@/components/SearchBar';
-import SmallMovieCard from '@/components/SmallMovieCard';
-import { icons } from '@/constants/icons';
-import { images } from '@/constants/images';
+import { updateSearchCount } from '@/services/appwrite';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, Image, Text, View } from 'react-native';
+
+import useFetch from '@/hooks/useFetch';
 import {
   fetchPopularMovies,
   fetchTopRatedMovies,
   fetchUpcomingMovies,
 } from '@/services/api';
-import { updateSearchCount } from '@/services/appwrite';
-import useFetch from '@/services/useFetch';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Text, View } from 'react-native';
+
+import MovieCard from '@/components/MovieCard';
+import SearchBar from '@/components/SearchBar';
+import SmallMovieCard from '@/components/SmallMovieCard';
+import { icons } from '@/constants/icons';
+import { images } from '@/constants/images';
 
 const Search = () => {
   const [searchQuery, setSearchQuery] = useState('');
+
+  const fetchDetails = useCallback(
+    () => fetchPopularMovies({ query: searchQuery }),
+    [searchQuery],
+  );
 
   const {
     data: movies,
@@ -22,11 +29,7 @@ const Search = () => {
     error: moviesError,
     refetch: loadMovies,
     reset,
-  } = useFetch(() =>
-    fetchPopularMovies({
-      query: searchQuery,
-    }),
-  );
+  } = useFetch(fetchDetails);
 
   const { data: topRated } = useFetch(() => fetchTopRatedMovies({ page: 1 }));
 

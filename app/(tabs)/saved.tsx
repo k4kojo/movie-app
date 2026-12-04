@@ -1,12 +1,19 @@
 import { useState } from 'react';
-import { FlatList, Image, Pressable, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Image,
+  Pressable,
+  Text,
+  View,
+} from 'react-native';
 
 import SavedMovieCard from '@/components/SavedMovieCard';
 import SearchBar from '@/components/SearchBar';
 import { icons } from '@/constants/icons';
 import { images } from '@/constants/images';
+import useFetch from '@/hooks/useFetch';
 import { fetchSavedMovies } from '@/services/appwrite';
-import useFetch from '@/services/useFetch';
 
 const Saved = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -19,10 +26,10 @@ const Saved = () => {
     data: movies,
     loading: moviesLoading,
     error: moviesError,
-    reset,
+    refetch: loadSavedMovies,
   } = useFetch(fetchSavedMovies);
 
-  const normalizedQuery: string = searchQuery.trim().toLowerCase();
+  const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredMovies: NonNullable<typeof movies> = (movies ?? []).filter(
     (movie) =>
       selectedCategory !== 'tv' &&
@@ -40,7 +47,6 @@ const Saved = () => {
 
         <View className="w-full mt-10 mb-5">
           <SearchBar
-            onPress={() => {}}
             placeholder="Search your library..."
             value={searchQuery}
             onClear={() => {
@@ -109,27 +115,40 @@ const Saved = () => {
         </View>
       </View>
 
-      <FlatList
-        data={filteredMovies}
-        renderItem={({ item }) => <SavedMovieCard {...item} />}
-        keyExtractor={(item) => item.$id.toString()}
-        numColumns={3}
-        columnWrapperStyle={{
-          justifyContent: 'flex-start',
-          gap: 20,
-          marginBottom: 10,
-          paddingRight: 5,
-        }}
-        contentContainerStyle={{ padding: 15, paddingBottom: 100 }}
-        ListEmptyComponent={
-          !moviesLoading && !moviesError && normalizedQuery.length > 0 ? (
-            <Text className="px-5 mt-6 text-center text-white">
-              No saved movies match your search. Check your spelling or try
-              different keywords.
-            </Text>
-          ) : null
-        }
-      />
+      {moviesLoading ? (
+        <ActivityIndicator size="large" color="#AB8BFF" className="mt-10" />
+      ) : moviesError ? (
+        <Text>Error: {moviesError?.message}</Text>
+      ) : (
+        <FlatList
+          data={filteredMovies}
+          renderItem={({ item }) => <SavedMovieCard {...item} />}
+          keyExtractor={(item) => item.$id.toString()}
+          refreshing={moviesLoading}
+          onRefresh={loadSavedMovies}
+          numColumns={3}
+          columnWrapperStyle={{
+            justifyContent: 'flex-start',
+            gap: 20,
+            marginBottom: 10,
+            paddingRight: 5,
+          }}
+          contentContainerStyle={{ padding: 15, paddingBottom: 100 }}
+          ListEmptyComponent={
+            !moviesLoading && !moviesError ? (
+              <Text className="px-5 mt-6 text-center text-white">
+                No saved movies found. Start adding your favorite movies to your
+                library!
+              </Text>
+            ) : !moviesLoading && !moviesError && normalizedQuery.length > 0 ? (
+              <Text className="px-5 mt-6 text-center text-white">
+                No saved movies match your search. Check your spelling or try
+                different keywords.
+              </Text>
+            ) : null
+          }
+        />
+      )}
     </View>
   );
 };

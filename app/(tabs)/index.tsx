@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useCallback } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -14,9 +15,9 @@ import TrendingCard from '@/components/TrendingCard';
 import { icons } from '@/constants/icons';
 import { images } from '@/constants/images';
 
+import useFetch from '@/hooks/useFetch';
 import { fetchPopularMovies } from '@/services/api';
 import { getTrendingMovies } from '@/services/appwrite';
-import useFetch from '@/services/useFetch';
 
 export default function Index() {
   const router = useRouter();
@@ -27,15 +28,13 @@ export default function Index() {
     error: trendingError,
   } = useFetch(getTrendingMovies);
 
+  const fetchDetails = useCallback(() => fetchPopularMovies({ query: '' }), []);
+
   const {
     data: movies,
     loading: moviesLoading,
     error: moviesError,
-  } = useFetch(() =>
-    fetchPopularMovies({
-      query: '',
-    }),
-  );
+  } = useFetch(fetchDetails);
 
   return (
     <View className="flex-1 bg-primary">

@@ -4,9 +4,9 @@ import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 
 import { icons } from '@/constants/icons';
+import useFetch from '@/hooks/useFetch';
 import { fetchMovieDetails, TMDB_CONFIG } from '@/services/api';
 import { isMovieSaved, saveMovie } from '@/services/appwrite';
-import useFetch from '@/services/useFetch';
 import {
   ActivityIndicator,
   Alert,

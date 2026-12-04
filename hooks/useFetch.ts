@@ -21,17 +21,22 @@ const useFetch = <T>(fetchFunction: () => Promise<T>, autoFetch = true) => {
     }
   }, [fetchFunction]);
 
-  const reset = () => {
+  const reset = useCallback(() => {
     setData(null);
     setError(null);
     setLoading(false);
-  };
+  }, []);
 
   useEffect(() => {
     if (autoFetch) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchData();
     }
-  }, [autoFetch, fetchData]);
+
+    return () => {
+      reset();
+    };
+  }, [autoFetch, fetchData, reset]);
 
   return { data, loading, error, refetch: fetchData, reset };
 };
