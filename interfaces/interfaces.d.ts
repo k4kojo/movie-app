@@ -80,5 +80,7 @@ interface TrendingCardProps {
 interface SavedMovie {
   movie_id: number;
   title: string;
-  poster_url?: string | null;
+  poster_path?: string | null;
+  vote_average?: number | undefined;
+  release_date: string;
 }

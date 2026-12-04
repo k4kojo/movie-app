@@ -1,11 +1,3 @@
-import MovieCard from '@/components/MovieCard';
-import SearchBar from '@/components/SearchBar';
-import TrendingCard from '@/components/TrendingCard';
-import { icons } from '@/constants/icons';
-import { images } from '@/constants/images';
-import { fetchPopularMovies } from '@/services/api';
-import { getTrendingMovies } from '@/services/appwrite';
-import useFetch from '@/services/useFetch';
 import { useRouter } from 'expo-router';
 import {
   ActivityIndicator,
@@ -15,6 +7,16 @@ import {
   Text,
   View,
 } from 'react-native';
+
+import MovieCard from '@/components/MovieCard';
+import SearchBar from '@/components/SearchBar';
+import TrendingCard from '@/components/TrendingCard';
+import { icons } from '@/constants/icons';
+import { images } from '@/constants/images';
+
+import { fetchPopularMovies } from '@/services/api';
+import { getTrendingMovies } from '@/services/appwrite';
+import useFetch from '@/services/useFetch';
 
 export default function Index() {
   const router = useRouter();

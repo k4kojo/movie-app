@@ -101,9 +101,11 @@ export const saveMovie = async (
   const data: SavedMovie = {
     movie_id: movie.id,
     title: movie.title,
-    poster_url: movie.poster_path
+    poster_path: movie.poster_path
       ? `${TMDB_CONFIG.IMAGE_BASE_URL}${movie.poster_path}`
       : null,
+    vote_average: movie.vote_average,
+    release_date: movie.release_date,
   };
 
   return tablesDB.createRow<savedMovieRow>({
