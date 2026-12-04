@@ -1,35 +1,39 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback } from 'react';
+import { Alert, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { icons } from '@/constants/icons';
+// Shared components
+import DetailsState from '@/components/DetailsState';
+import CompanyList from '@/components/media/CompanyList';
+import ExpandableOverview from '@/components/media/ExpandableOverview';
+import GenreList from '@/components/media/GenreList';
+import InfoRow from '@/components/media/InfoRow';
+import MediaHero from '@/components/media/MediaHero';
+import MediaStats from '@/components/media/MediaStats';
+import SectionHeader from '@/components/media/SectionHeader';
+import WebsiteButton from '@/components/media/WebsiteButton';
+
+// Movie components
+import CollectionCard from '@/components/movies/CollectionCard';
+import MovieFinancials from '@/components/movies/MovieFinancials';
+
+// Hooks
+import useBookmark from '@/hooks/useBookmark';
 import useFetch from '@/hooks/useFetch';
-import { fetchMovieDetails, TMDB_CONFIG } from '@/services/api';
+
+// Services
+import { fetchMovieDetails } from '@/services/api';
 import { isMovieSaved, saveMovie } from '@/services/appwrite';
+
+// Utilities
 import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
-
-interface MovieInfoProps {
-  label: string;
-  value: string | number | null;
-}
-
-const MovieInfo = ({ label, value }: MovieInfoProps) => (
-  <View className="flex-col items-start justify-center mt-5">
-    <Text className="text-light-200 font-normal text-sm">{label}</Text>
-    <Text className="text-light-100 font-bold text-sm mt-2">
-      {value || 'N/A'}
-    </Text>
-  </View>
-);
+  formatDate,
+  formatLanguage,
+  formatRating,
+  formatRuntime,
+  formatYear,
+} from '@/utils/formatters';
 
 const MovieDetails = () => {
   const [isSaved, setIsSaved] = useState<boolean>(false);
