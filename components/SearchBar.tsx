@@ -1,15 +1,22 @@
-import { icons } from "@/constants/icons";
-import React from "react";
-import { Image, TextInput, View } from "react-native";
+import { icons } from '@/constants/icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image, Pressable, TextInput, View } from 'react-native';
 
 interface Props {
   onPress?: () => void;
   placeholder: string;
   value?: string;
   onChangeText?: (text: string) => void;
+  onClear?: () => void;
 }
 
-const SearchBar = ({ onPress, placeholder, value, onChangeText }: Props) => {
+const SearchBar = ({
+  onPress,
+  placeholder,
+  value,
+  onChangeText,
+  onClear,
+}: Props) => {
   return (
     <View className="flex-row items-center bg-dark-200 rounded-full px-5 py-4">
       <Image
@@ -26,6 +33,17 @@ const SearchBar = ({ onPress, placeholder, value, onChangeText }: Props) => {
         placeholderTextColor="#A8b5DB"
         className="flex-1 ml-2 text-white"
       />
+      {onClear && value && (
+        <Pressable
+          onPress={onClear}
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+          hitSlop={8}
+          className="ml-2"
+        >
+          <Ionicons name="close-outline" size={15} color="#A8b5DB" />
+        </Pressable>
+      )}
     </View>
   );
 };

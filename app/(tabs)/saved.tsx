@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, Image, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, Text, View } from 'react-native';
 
 import SavedMovieCard from '@/components/SavedMovieCard';
 import SearchBar from '@/components/SearchBar';
@@ -10,21 +10,25 @@ import useFetch from '@/services/useFetch';
 
 const Saved = () => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [showSuggestions, setShowSuggestions] = useState<boolean>(false);
+  const [selectedCategory, setSelectedCategory] = useState<
+    'all' | 'movie' | 'tv'
+  >('all');
 
   const {
     data: movies,
     loading: moviesLoading,
     error: moviesError,
-    refetch: loadMovies,
     reset,
   } = useFetch(fetchSavedMovies);
 
   const normalizedQuery: string = searchQuery.trim().toLowerCase();
   const filteredMovies: NonNullable<typeof movies> = (movies ?? []).filter(
-    (movie) => movie.title.toLowerCase().includes(normalizedQuery),
+    (movie) =>
+      selectedCategory !== 'tv' &&
+      movie.title.toLowerCase().includes(normalizedQuery),
   );
 
-  console.log(movies, moviesLoading, moviesError, loadMovies);
   return (
     <View className="flex-1 bg-primary">
       <Image source={images.bg} className="absolute w-full z-0" />
@@ -39,22 +43,68 @@ const Saved = () => {
             onPress={() => {}}
             placeholder="Search your library..."
             value={searchQuery}
-            onChangeText={setSearchQuery}
+            onClear={() => {
+              setSearchQuery('');
+              setShowSuggestions(false);
+            }}
+            onChangeText={(text: string) => {
+              setSearchQuery(text);
+              setShowSuggestions(true);
+            }}
           />
+          {showSuggestions &&
+            normalizedQuery.length > 0 &&
+            filteredMovies.length > 0 && (
+              <View className="mt-2 overflow-hidden rounded-xl bg-dark-200">
+                {filteredMovies.slice(0, 5).map((movie) => (
+                  <Text
+                    key={movie.$id}
+                    accessibilityRole="button"
+                    onPress={() => {
+                      setSearchQuery(movie.title);
+                      setShowSuggestions(false);
+                    }}
+                    className="px-4 py-3 text-white"
+                    numberOfLines={1}
+                  >
+                    {movie.title}
+                  </Text>
+                ))}
+              </View>
+            )}
         </View>
 
-        <View className="flex-row items-center justify-start gap-x-2 w-full mb-10">
-          <View className="bg-purple-300 rounded-full px-4 py-2">
-            <Text className="text-[#1C1032]">All</Text>
-          </View>
-          <View className="bg-purple-300 rounded-full px-5 py-2">
-            <Text className="text-[#1C1032]">Movies</Text>
-          </View>
-          <View className="bg-purple-300 rounded-full px-5 py-2">
-            <Text className="text-[#1C1032]">TV</Text>
-          </View>
+        <View className="flex-row items-center justify-start gap-x-2 w-full mb-5">
+          {(
+            [
+              { value: 'all', label: 'All' },
+              { value: 'movie', label: 'Movies' },
+              { value: 'tv', label: 'TV' },
+            ] as const
+          ).map(({ value, label }) => (
+            <Pressable
+              key={value}
+              onPress={() => setSelectedCategory(value)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: selectedCategory === value }}
+              className={`rounded-full px-4 py-2 ${
+                selectedCategory === value ? 'bg-purple-300' : 'bg-dark-200'
+              }`}
+            >
+              <Text
+                className={
+                  selectedCategory === value ? 'text-[#1C1032]' : 'text-white'
+                }
+              >
+                {label}
+              </Text>
+            </Pressable>
+          ))}
           <View className="ml-auto">
-            <Text className="text-white">{filteredMovies.length} titles</Text>
+            <Text className="text-white">
+              {filteredMovies.length} title
+              {filteredMovies.length !== 1 ? 's' : ''}
+            </Text>
           </View>
         </View>
       </View>
