@@ -1,6 +1,6 @@
-import { Stack } from "expo-router";
-import { StatusBar } from "react-native";
-import "./global.css";
+import { Stack } from 'expo-router';
+import { StatusBar } from 'react-native';
+import './global.css';
 
 export default function RootLayout() {
   return (
@@ -9,6 +9,7 @@ export default function RootLayout() {
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="movie/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="tv/[id]" options={{ headerShown: false }} />
       </Stack>
     </>
   );

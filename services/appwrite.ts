@@ -106,6 +106,7 @@ export const saveMovie = async (
       : null,
     vote_average: movie.vote_average,
     release_date: movie.release_date,
+    media_type: movie.media_type,
   };
 
   return tablesDB.createRow<savedMovieRow>({

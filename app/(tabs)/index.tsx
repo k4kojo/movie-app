@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import {
   ActivityIndicator,
@@ -6,6 +6,7 @@ import {
   Image,
   ScrollView,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 
@@ -16,7 +17,11 @@ import { icons } from '@/constants/icons';
 import { images } from '@/constants/images';
 
 import useFetch from '@/hooks/useFetch';
-import { fetchPopularMovies } from '@/services/api';
+import {
+  fetchPopularMovies,
+  fetchPopularTvShows,
+  type PopularTvShow,
+} from '@/services/api';
 import { getTrendingMovies } from '@/services/appwrite';
 
 export default function Index() {
@@ -35,6 +40,9 @@ export default function Index() {
     loading: moviesLoading,
     error: moviesError,
   } = useFetch(fetchDetails);
+
+  const { data: popularTvShows } =
+    useFetch<PopularTvShow[]>(fetchPopularTvShows);
 
   return (
     <View className="flex-1 bg-primary">
@@ -62,7 +70,7 @@ export default function Index() {
             {trendingMovies && (
               <View className="mt-10">
                 <Text className="text-lg text-white font-bold mb-3">
-                  Trending Movies
+                  Trending
                 </Text>
 
                 <FlatList
@@ -86,22 +94,61 @@ export default function Index() {
 
             <>
               <Text className="text-lg text-white font-bold mt-5 mb-3">
+                Popular TV Shows
+              </Text>
+
+              <FlatList<PopularTvShow>
+                data={popularTvShows ?? []}
+                key="popular-tv-horizontal"
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyExtractor={(item) => item.id.toString()}
+                ItemSeparatorComponent={() => <View className="w-4" />}
+                renderItem={({ item }) => (
+                  <Link
+                    href={{
+                      pathname: '/tv/[id]',
+                      params: { id: String(item.id) },
+                    }}
+                    asChild
+                  >
+                    <TouchableOpacity className="w-28">
+                      {item.poster_path ? (
+                        <Image
+                          source={{
+                            uri:
+                              'https://image.tmdb.org/t/p/w185' +
+                              item.poster_path,
+                          }}
+                          className="h-44 w-28 rounded-lg"
+                          resizeMode="cover"
+                        />
+                      ) : (
+                        <View className="h-44 w-28 items-center justify-center rounded-lg bg-gray-800">
+                          <Text className="text-white">No poster</Text>
+                        </View>
+                      )}
+                      <Text className="mt-2 text-white" numberOfLines={2}>
+                        {item.name}
+                      </Text>
+                    </TouchableOpacity>
+                  </Link>
+                )}
+              />
+
+              <Text className="text-lg text-white font-bold mt-5 mb-3">
                 Popular Movies
               </Text>
 
               <FlatList
                 data={movies}
-                renderItem={({ item }) => <MovieCard {...item} />}
+                renderItem={({ item }) => <MovieCard {...item} horizontal />}
                 keyExtractor={(item) => item.id.toString()}
-                numColumns={3}
-                columnWrapperStyle={{
-                  justifyContent: 'flex-start',
-                  gap: 20,
-                  marginBottom: 10,
-                  paddingRight: 5,
-                }}
+                key="popular-movies-horizontal"
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                ItemSeparatorComponent={() => <View className="w-4" />}
                 className="mt-2 pb-32"
-                scrollEnabled={false}
               />
             </>
           </View>

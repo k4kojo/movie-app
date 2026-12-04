@@ -35,157 +35,163 @@ import {
   formatYear,
 } from '@/utils/formatters';
 
-const MovieDetails = () => {
-  const [isSaved, setIsSaved] = useState<boolean>(false);
-  const [isSaving, setIsSaving] = useState<boolean>(false);
-  const { id } = useLocalSearchParams();
+const MovieDetailsScreen = () => {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
 
-  const loadMovie: () => ReturnType<typeof fetchMovieDetails> = useCallback(
-    () => fetchMovieDetails(id as string),
-    [id],
-  );
+  const { id } = useLocalSearchParams<{ id: string }>();
 
-  const { data: movie, loading } = useFetch(loadMovie);
+  const loadMovie = useCallback(() => fetchMovieDetails(id), [id]);
 
-  const movieId: number | undefined = movie?.id;
+  const { data: movie, loading, error, refetch } = useFetch(loadMovie);
 
-  useEffect(() => {
-    if (movieId === undefined) return;
+  const { isSaved, isSaving, isChecking, handleSave } = useBookmark({
+    item: movie,
+    checkSaved: isMovieSaved,
+    saveItem: saveMovie,
+  });
 
-    let ignore: boolean = false;
-
-    const checkSavedStatus = async (id: number): Promise<void> => {
-      try {
-        const saved: boolean = await isMovieSaved(id);
-        if (!ignore) setIsSaved(saved);
-      } catch (error: unknown) {
-        if (!ignore) console.error('Could not check bookmark:', error);
-      }
-    };
-
-    void checkSavedStatus(movieId);
-
-    return () => {
-      ignore = true;
-    };
-  }, [movieId]);
-
-  const handleSave = async (): Promise<void> => {
-    if (!movie || isSaved || isSaving) return;
-
-    setIsSaving(true);
+  const onSave = async () => {
     try {
-      await saveMovie(movie);
-      setIsSaved(true);
-    } catch (error: unknown) {
-      console.error('Could not save movie:', error);
+      await handleSave();
+    } catch {
       Alert.alert('Could not save movie', 'Please try again.');
-    } finally {
-      setIsSaving(false);
     }
   };
 
+  if (loading || error || !movie) {
+    return (
+      <DetailsState
+        loading={loading}
+        error={error}
+        onRetry={() => refetch()}
+        onBack={() => router.back()}
+      />
+    );
+  }
+
   return (
-    <View className="bg-primary flex-1">
-      {loading ? (
-        <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#ffffff" />
+    <View className="flex-1 bg-primary">
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingBottom: insets.bottom + 40,
+        }}
+      >
+        {/* HERO */}
+
+        <MediaHero
+          title={movie.title}
+          subtitle={`${formatYear(movie.release_date)} • ${formatRuntime(movie.runtime)}`}
+          tagline={movie.tagline}
+          posterPath={movie.poster_path}
+          backdropPath={movie.backdrop_path}
+          status={movie.status}
+          isActive={movie.status === 'Released'}
+          isSaved={isSaved}
+          isSaving={isSaving}
+          isChecking={isChecking}
+          onSave={onSave}
+          onBack={() => router.back()}
+        />
+
+        <View className="px-5">
+          {/* STATISTICS */}
+
+          <MediaStats
+            voteCount={movie.vote_count}
+            stats={[
+              {
+                icon: 'star',
+                value: formatRating(movie.vote_average, movie.vote_count),
+                label: 'Rating',
+                color: '#FACC15',
+              },
+              {
+                icon: 'time-outline',
+                value: formatRuntime(movie.runtime),
+                label: 'Runtime',
+              },
+              {
+                icon: 'calendar-outline',
+                value: formatYear(movie.release_date),
+                label: 'Year',
+              },
+              {
+                icon: 'trending-up-outline',
+                value: movie.popularity.toFixed(1),
+                label: 'Popularity',
+              },
+            ]}
+          />
+
+          {/* GENRES */}
+
+          <GenreList genres={movie.genres ?? []} />
+
+          {/* OVERVIEW */}
+
+          <ExpandableOverview key={movie.id} overview={movie.overview} />
+
+          {/* BOX OFFICE */}
+
+          <MovieFinancials budget={movie.budget} revenue={movie.revenue} />
+
+          {/* COLLECTION */}
+
+          <CollectionCard collection={movie.belongs_to_collection} />
+
+          {/* MOVIE INFORMATION */}
+
+          <View className="mt-8">
+            <SectionHeader title="Movie Information" />
+
+            <View className="bg-dark-100 rounded-2xl px-4">
+              <InfoRow label="Original Title" value={movie.original_title} />
+
+              <InfoRow
+                label="Release Date"
+                value={formatDate(movie.release_date)}
+              />
+
+              <InfoRow label="Status" value={movie.status} />
+
+              <InfoRow label="Runtime" value={formatRuntime(movie.runtime)} />
+
+              <InfoRow
+                label="Original Language"
+                value={formatLanguage(movie.original_language)}
+              />
+
+              <InfoRow
+                label="Spoken Languages"
+                value={movie.spoken_languages
+                  ?.map((language) => language.english_name)
+                  .join(', ')}
+              />
+
+              <InfoRow
+                label="Countries"
+                value={movie.production_countries
+                  ?.map((country) => country.name)
+                  .join(', ')}
+              />
+
+              <InfoRow label="IMDb ID" value={movie.imdb_id} last />
+            </View>
+          </View>
+
+          {/* PRODUCTION COMPANIES */}
+
+          <CompanyList companies={movie.production_companies ?? []} />
+
+          {/* OFFICIAL WEBSITE */}
+
+          <WebsiteButton url={movie.homepage} />
         </View>
-      ) : (
-        <ScrollView
-          contentContainerStyle={{ paddingBottom: 40 }}
-          showsVerticalScrollIndicator={false}
-        >
-          <View>
-            <Image
-              source={{
-                uri: `${TMDB_CONFIG.IMAGE_BASE_URL}${movie?.poster_path}`,
-              }}
-              className="w-full h-[550px]"
-              resizeMode="stretch"
-            />
-            <LinearGradient
-              pointerEvents="none"
-              colors={['#03001400', '#030014']}
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: 120,
-              }}
-            />
-          </View>
-
-          <View className="flex-col items-start justify-center mt-5 px-5">
-            <Text className="text-white font-bold text-xl">{movie?.title}</Text>
-            <View className="flex-row items-center gap-x-1 mt-2 w-full">
-              <Text className="text-light-200 text-sm">
-                {movie?.release_date?.split('-')[0]} •
-              </Text>
-              <Text className="text-light-200 text-sm">
-                {movie?.runtime} mins
-              </Text>
-              <Pressable
-                className="ml-auto"
-                onPress={handleSave}
-                disabled={!movie || isSaving || isSaved}
-              >
-                <Ionicons
-                  name={isSaved ? 'bookmark' : 'bookmark-outline'}
-                  size={22}
-                  color={isSaved ? '#AB8BFF' : '#A8B5DB'}
-                />
-              </Pressable>
-            </View>
-            <View className="flex-row items-center bg-dark-100 px-2 py-1 rounded-md gap-x-2 mt-2">
-              <Image source={icons.star} className="size-4" />
-              <Text className="text-white font-bold text-sm">
-                {Math.round(movie?.vote_average ?? 0)}/10
-              </Text>
-              <Text className="text-light-200 text-sm">
-                ({movie?.vote_count} votes)
-              </Text>
-            </View>
-
-            <MovieInfo label="Overview" value={movie?.overview || 'N/A'} />
-
-            <View className="fle flex-row justify-between w-1/2">
-              <MovieInfo
-                label="Genres"
-                value={
-                  movie?.genres?.map((genre) => genre.name).join(', ') || 'N/A'
-                }
-              />
-              <MovieInfo
-                label="Rating"
-                value={movie?.adult ? '18+' : 'All Ages'}
-              />
-            </View>
-
-            <View className="flex flex-row justify-between w-1/2">
-              <MovieInfo
-                label="Budget"
-                value={`$${Math.round(movie?.budget ?? 0) / 1_000_000}M`}
-              />
-              <MovieInfo
-                label="Revenue"
-                value={`$${Math.round(movie?.revenue ?? 0) / 1_000_000}M`}
-              />
-            </View>
-
-            <MovieInfo
-              label="Production Companies"
-              value={
-                movie?.production_companies.map((pc) => pc.name).join(' - ') ||
-                'N/A'
-              }
-            />
-          </View>
-        </ScrollView>
-      )}
+      </ScrollView>
     </View>
   );
 };
 
-export default MovieDetails;
+export default MovieDetailsScreen;

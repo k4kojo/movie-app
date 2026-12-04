@@ -31,9 +31,17 @@ const Saved = () => {
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredMovies: NonNullable<typeof movies> = (movies ?? []).filter(
-    (movie) =>
-      selectedCategory !== 'tv' &&
-      movie.title.toLowerCase().includes(normalizedQuery),
+    (movie) => {
+      const mediaType: 'movie' | 'tv' =
+        movie.media_type === 'tv' ? 'tv' : 'movie';
+      const matchesCategory: boolean =
+        selectedCategory === 'all' || selectedCategory === mediaType;
+      const matchesTitle: boolean = movie.title
+        .toLowerCase()
+        .includes(normalizedQuery);
+
+      return matchesCategory && matchesTitle;
+    },
   );
 
   return (
@@ -108,7 +116,7 @@ const Saved = () => {
           ))}
           <View className="ml-auto">
             <Text className="text-white">
-              {filteredMovies.length} title
+              {filteredMovies.length} result
               {filteredMovies.length !== 1 ? 's' : ''}
             </Text>
           </View>
