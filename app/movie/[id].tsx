@@ -46,7 +46,6 @@ const MovieDetails = () => {
   const movieId: number | undefined = movie?.id;
 
   useEffect(() => {
-    setIsSaved(false);
     if (movieId === undefined) return;
 
     let ignore: boolean = false;

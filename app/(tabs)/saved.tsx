@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, Image, View } from 'react-native';
+import { FlatList, Image, Text, View } from 'react-native';
 
 import SavedMovieCard from '@/components/SavedMovieCard';
 import SearchBar from '@/components/SearchBar';
@@ -19,6 +19,11 @@ const Saved = () => {
     reset,
   } = useFetch(fetchSavedMovies);
 
+  const normalizedQuery: string = searchQuery.trim().toLowerCase();
+  const filteredMovies: NonNullable<typeof movies> = (movies ?? []).filter(
+    (movie) => movie.title.toLowerCase().includes(normalizedQuery),
+  );
+
   console.log(movies, moviesLoading, moviesError, loadMovies);
   return (
     <View className="flex-1 bg-primary">
@@ -29,18 +34,33 @@ const Saved = () => {
           <Image source={icons.logo} className="w-10 h-10" />
         </View>
 
-        <View className="w-full my-10">
+        <View className="w-full mt-10 mb-5">
           <SearchBar
             onPress={() => {}}
-            placeholder="Search movies..."
+            placeholder="Search your library..."
             value={searchQuery}
-            onChangeText={() => {}}
+            onChangeText={setSearchQuery}
           />
+        </View>
+
+        <View className="flex-row items-center justify-start gap-x-2 w-full mb-10">
+          <View className="bg-purple-300 rounded-full px-4 py-2">
+            <Text className="text-[#1C1032]">All</Text>
+          </View>
+          <View className="bg-purple-300 rounded-full px-5 py-2">
+            <Text className="text-[#1C1032]">Movies</Text>
+          </View>
+          <View className="bg-purple-300 rounded-full px-5 py-2">
+            <Text className="text-[#1C1032]">TV</Text>
+          </View>
+          <View className="ml-auto">
+            <Text className="text-white">{filteredMovies.length} titles</Text>
+          </View>
         </View>
       </View>
 
       <FlatList
-        data={movies ?? []}
+        data={filteredMovies}
         renderItem={({ item }) => <SavedMovieCard {...item} />}
         keyExtractor={(item) => item.$id.toString()}
         numColumns={3}
@@ -51,14 +71,15 @@ const Saved = () => {
           paddingRight: 5,
         }}
         contentContainerStyle={{ padding: 15, paddingBottom: 100 }}
+        ListEmptyComponent={
+          !moviesLoading && !moviesError && normalizedQuery.length > 0 ? (
+            <Text className="px-5 mt-6 text-center text-white">
+              No saved movies match your search. Check your spelling or try
+              different keywords.
+            </Text>
+          ) : null
+        }
       />
-
-      {/* <SearchBar
-        onPress={() => {}}
-        placeholder="Search movies..."
-        value=""
-        onChangeText={() => {}}
-      /> */}
     </View>
   );
 };
