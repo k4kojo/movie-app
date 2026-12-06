@@ -79,6 +79,9 @@ const Search = () => {
                 placeholder="Search movies..."
                 value={searchQuery}
                 onChangeText={(text: string) => setSearchQuery(text)}
+                onClear={() => {
+                  setSearchQuery('');
+                }}
               />
             </View>
 
