@@ -34,12 +34,31 @@ export const formatRuntime = (runtime?: number | null): string => {
 export const formatCurrency = (amount?: number): string => {
   if (!amount || amount <= 0) return 'N/A';
 
-  return new Intl.NumberFormat('en-US', {
+  const units = [
+    { value: 1e12, symbol: 'T' },
+    { value: 1e9, symbol: 'B' },
+    { value: 1e6, symbol: 'M' },
+    { value: 1e3, symbol: 'K' },
+  ];
+
+  const unit = units.find((u) => amount >= u.value);
+
+  if (!unit) {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0,
+    }).format(amount);
+  }
+
+  const scaled = amount / unit.value;
+  const formatted = new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
-    notation: 'compact',
     maximumFractionDigits: 1,
-  }).format(amount);
+  }).format(scaled);
+
+  return `${formatted}${unit.symbol}`;
 };
 
 export const formatRating = (rating: number, voteCount: number): string =>
