@@ -24,7 +24,10 @@ import useFetch from '@/hooks/useFetch';
 
 // Services
 import { fetchMovieDetails } from '@/services/api';
-import { isMovieSaved, saveMovie } from '@/services/appwrite';
+import {
+  isMediaSaved as isMovieSaved,
+  saveMedia as saveMovie,
+} from '@/services/appwrite';
 
 // Utilities
 import {

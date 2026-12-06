@@ -25,7 +25,10 @@ import useFetch from '@/hooks/useFetch';
 
 // Services
 import { fetchTvShowDetails } from '@/services/api';
-import { isTvShowSaved, saveTvShow } from '@/services/appwrite';
+import {
+  isMediaSaved as isTvShowSaved,
+  saveMedia as saveTvShow,
+} from '@/services/appwrite';
 
 // Utilities
 import {

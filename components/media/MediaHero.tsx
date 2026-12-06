@@ -36,6 +36,8 @@ const MediaHero = ({
 }: MediaHeroProps) => {
   const insets = useSafeAreaInsets();
 
+  const showSaved: boolean = isSaved || isSaving;
+
   return (
     <View>
       <View className="relative">
@@ -78,9 +80,9 @@ const MediaHero = ({
             className="w-11 h-11 rounded-full bg-black/50 items-center justify-center"
           >
             <Ionicons
-              name={isSaved ? 'bookmark' : 'bookmark-outline'}
+              name={showSaved ? 'bookmark' : 'bookmark-outline'}
               size={23}
-              color={isSaved ? '#AB8BFF' : '#FFFFFF'}
+              color={showSaved ? '#AB8BFF' : '#FFFFFF'}
             />
           </Pressable>
         </View>

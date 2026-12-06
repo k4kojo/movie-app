@@ -93,7 +93,7 @@ export const getTrendingMovies = async (): Promise<
 
 type savedMovieRow = Models.Row & SavedMovie;
 
-export const saveMovie = async (
+export const saveMedia = async (
   movie: MovieDetails,
 ): Promise<savedMovieRow> => {
   await ensureSession();
@@ -117,7 +117,7 @@ export const saveMovie = async (
   });
 };
 
-export const fetchSavedMovies = async (): Promise<savedMovieRow[]> => {
+export const fetchSavedMedia = async (): Promise<savedMovieRow[]> => {
   await ensureSession();
 
   const result = await tablesDB.listRows<savedMovieRow>({
@@ -128,7 +128,7 @@ export const fetchSavedMovies = async (): Promise<savedMovieRow[]> => {
   return result.rows;
 };
 
-export const isMovieSaved = async (movieId: number): Promise<boolean> => {
+export const isMediaSaved = async (movieId: number): Promise<boolean> => {
   await ensureSession();
 
   const result: Models.RowList<savedMovieRow> =
