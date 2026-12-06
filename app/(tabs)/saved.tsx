@@ -13,7 +13,7 @@ import SearchBar from '@/components/SearchBar';
 import { icons } from '@/constants/icons';
 import { images } from '@/constants/images';
 import useFetch from '@/hooks/useFetch';
-import { fetchSavedMovies } from '@/services/appwrite';
+import { fetchSavedMedia } from '@/services/appwrite';
 
 const Saved = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -23,20 +23,20 @@ const Saved = () => {
   >('all');
 
   const {
-    data: movies,
-    loading: moviesLoading,
-    error: moviesError,
-    refetch: loadSavedMovies,
-  } = useFetch(fetchSavedMovies);
+    data: media,
+    loading: mediaLoading,
+    error: mediaError,
+    refetch: loadSavedMedia,
+  } = useFetch(fetchSavedMedia);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const filteredMovies: NonNullable<typeof movies> = (movies ?? []).filter(
-    (movie) => {
+  const filteredMedia: NonNullable<typeof media> = (media ?? []).filter(
+    (item) => {
       const mediaType: 'movie' | 'tv' =
-        movie.media_type === 'tv' ? 'tv' : 'movie';
+        item.media_type === 'tv' ? 'tv' : 'movie';
       const matchesCategory: boolean =
         selectedCategory === 'all' || selectedCategory === mediaType;
-      const matchesTitle: boolean = movie.title
+      const matchesTitle: boolean = item.title
         .toLowerCase()
         .includes(normalizedQuery);
 
@@ -68,20 +68,20 @@ const Saved = () => {
           />
           {showSuggestions &&
             normalizedQuery.length > 0 &&
-            filteredMovies.length > 0 && (
+            filteredMedia.length > 0 && (
               <View className="mt-2 overflow-hidden rounded-xl bg-dark-200">
-                {filteredMovies.slice(0, 5).map((movie) => (
+                {filteredMedia.slice(0, 5).map((item) => (
                   <Text
-                    key={movie.$id}
+                    key={item.$id}
                     accessibilityRole="button"
                     onPress={() => {
-                      setSearchQuery(movie.title);
+                      setSearchQuery(item.title);
                       setShowSuggestions(false);
                     }}
                     className="px-4 py-3 text-white"
                     numberOfLines={1}
                   >
-                    {movie.title}
+                    {item.title}
                   </Text>
                 ))}
               </View>
@@ -116,24 +116,24 @@ const Saved = () => {
           ))}
           <View className="ml-auto">
             <Text className="text-white">
-              {filteredMovies.length} result
-              {filteredMovies.length !== 1 ? 's' : ''}
+              {filteredMedia.length} result
+              {filteredMedia.length !== 1 ? 's' : ''}
             </Text>
           </View>
         </View>
       </View>
 
-      {moviesLoading ? (
+      {mediaLoading ? (
         <ActivityIndicator size="large" color="#AB8BFF" className="mt-10" />
-      ) : moviesError ? (
-        <Text>Error: {moviesError?.message}</Text>
+      ) : mediaError ? (
+        <Text>Error: {mediaError?.message}</Text>
       ) : (
         <FlatList
-          data={filteredMovies}
+          data={filteredMedia}
           renderItem={({ item }) => <SavedMovieCard {...item} />}
           keyExtractor={(item) => item.$id.toString()}
-          refreshing={moviesLoading}
-          onRefresh={loadSavedMovies}
+          refreshing={mediaLoading}
+          onRefresh={loadSavedMedia}
           numColumns={3}
           columnWrapperStyle={{
             justifyContent: 'flex-start',
@@ -143,12 +143,12 @@ const Saved = () => {
           }}
           contentContainerStyle={{ padding: 15, paddingBottom: 100 }}
           ListEmptyComponent={
-            !moviesLoading && !moviesError ? (
+            !mediaLoading && !mediaError ? (
               <Text className="px-5 mt-6 text-center text-white">
                 No saved movies found. Start adding your favorite movies to your
                 library!
               </Text>
-            ) : !moviesLoading && !moviesError && normalizedQuery.length > 0 ? (
+            ) : !mediaLoading && !mediaError && normalizedQuery.length > 0 ? (
               <Text className="px-5 mt-6 text-center text-white">
                 No saved movies match your search. Check your spelling or try
                 different keywords.

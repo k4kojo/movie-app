@@ -11,8 +11,8 @@ import { TMDB_CONFIG } from './api';
 
 const DATABASE_ID = process.env.EXPO_PUBLIC_APPWRITE_DATABASE_ID!;
 const COLLECTION_ID = process.env.EXPO_PUBLIC_APPWRITE_COLLECTION_ID!;
-const SAVED_MOVIES_TABLE_ID: string =
-  process.env.EXPO_PUBLIC_APPWRITE_SAVED_MOVIES_TABLE_ID!;
+const SAVED_MEDIA_TABLE_ID: string =
+  process.env.EXPO_PUBLIC_APPWRITE_SAVED_MEDIA_TABLE_ID!;
 
 const client = new Client()
   .setEndpoint('https://fra.cloud.appwrite.io/v1')
@@ -91,51 +91,51 @@ export const getTrendingMovies = async (): Promise<
   }
 };
 
-type savedMovieRow = Models.Row & SavedMovie;
+type savedMediaRow = Models.Row & SaveableMedia;
 
 export const saveMedia = async (
-  movie: MovieDetails,
-): Promise<savedMovieRow> => {
+  media: SaveableMedia,
+): Promise<savedMediaRow> => {
   await ensureSession();
 
-  const data: SavedMovie = {
-    movie_id: movie.id,
-    title: movie.title,
-    poster_path: movie.poster_path
-      ? `${TMDB_CONFIG.IMAGE_BASE_URL}${movie.poster_path}`
+  const data: SaveableMedia = {
+    id: media.id,
+    title: media.title,
+    poster_path: media.poster_path
+      ? `${TMDB_CONFIG.IMAGE_BASE_URL}${media.poster_path}`
       : null,
-    vote_average: movie.vote_average,
-    release_date: movie.release_date,
-    media_type: movie.media_type,
+    vote_average: media.vote_average,
+    release_date: media.release_date,
+    media_type: media.media_type,
   };
 
-  return tablesDB.createRow<savedMovieRow>({
+  return tablesDB.createRow<savedMediaRow>({
     databaseId: DATABASE_ID,
-    tableId: SAVED_MOVIES_TABLE_ID,
+    tableId: SAVED_MEDIA_TABLE_ID,
     rowId: ID.unique(),
     data,
   });
 };
 
-export const fetchSavedMedia = async (): Promise<savedMovieRow[]> => {
+export const fetchSavedMedia = async (): Promise<savedMediaRow[]> => {
   await ensureSession();
 
-  const result = await tablesDB.listRows<savedMovieRow>({
+  const result = await tablesDB.listRows<savedMediaRow>({
     databaseId: DATABASE_ID,
-    tableId: SAVED_MOVIES_TABLE_ID,
+    tableId: SAVED_MEDIA_TABLE_ID,
   });
 
   return result.rows;
 };
 
-export const isMediaSaved = async (movieId: number): Promise<boolean> => {
+export const isMediaSaved = async (mediaId: number): Promise<boolean> => {
   await ensureSession();
 
-  const result: Models.RowList<savedMovieRow> =
-    await tablesDB.listRows<savedMovieRow>({
+  const result: Models.RowList<savedMediaRow> =
+    await tablesDB.listRows<savedMediaRow>({
       databaseId: DATABASE_ID,
-      tableId: SAVED_MOVIES_TABLE_ID,
-      queries: [Query.equal('movie_id', movieId), Query.limit(1)],
+      tableId: SAVED_MEDIA_TABLE_ID,
+      queries: [Query.equal('id', mediaId), Query.limit(1)],
     });
 
   return result.rows.length > 0;

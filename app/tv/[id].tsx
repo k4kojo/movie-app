@@ -50,11 +50,21 @@ const TVDetailsScreen = () => {
 
   const { data: tvShow, loading, error, refetch } = useFetch(loadTvShow);
 
-  const { isSaved, isSaving, isChecking, handleSave } = useBookmark({
-    item: tvShow,
-    checkSaved: isTvShowSaved,
-    saveItem: saveTvShow,
+  const tvToSaveable = (show: TvShowDetails): SaveableMedia => ({
+    id: show.id,
+    title: show.name,
+    poster_path: show.poster_path,
+    vote_average: show.vote_average,
+    release_date: show.first_air_date,
+    media_type: show.media_type,
   });
+
+  const { isSaved, isSaving, isChecking, handleSave } =
+    useBookmark<TvShowDetails>({
+      item: tvShow,
+      checkSaved: isTvShowSaved,
+      saveItem: (show) => saveTvShow(tvToSaveable(show)),
+    });
 
   const onSave = async () => {
     try {

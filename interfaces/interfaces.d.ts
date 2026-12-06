@@ -155,8 +155,8 @@ interface TrendingCardProps {
   index: number;
 }
 
-interface SavedMovie {
-  movie_id: number;
+interface SaveableMedia {
+  id: number;
   title: string;
   poster_path?: string | null;
   vote_average?: number | undefined;
