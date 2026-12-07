@@ -32,10 +32,8 @@ const Saved = () => {
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredMedia: NonNullable<typeof media> = (media ?? []).filter(
     (item) => {
-      const mediaType: 'movie' | 'tv' =
-        item.media_type === 'tv' ? 'tv' : 'movie';
       const matchesCategory: boolean =
-        selectedCategory === 'all' || selectedCategory === mediaType;
+        selectedCategory === 'all' || selectedCategory === item.media_type;
       const matchesTitle: boolean = item.title
         .toLowerCase()
         .includes(normalizedQuery);
@@ -143,17 +141,16 @@ const Saved = () => {
           }}
           contentContainerStyle={{ padding: 15, paddingBottom: 100 }}
           ListEmptyComponent={
-            !mediaLoading && !mediaError ? (
+            mediaLoading || mediaError ? null : normalizedQuery.length > 0 ? (
               <Text className="px-5 mt-6 text-center text-white">
-                No saved movies found. Start adding your favorite movies to your
+                No saved titles match your search. Try different keywords.
+              </Text>
+            ) : (
+              <Text className="px-5 mt-6 text-center text-white">
+                No saved titles yet. Start adding your favorites to your
                 library!
               </Text>
-            ) : !mediaLoading && !mediaError && normalizedQuery.length > 0 ? (
-              <Text className="px-5 mt-6 text-center text-white">
-                No saved movies match your search. Check your spelling or try
-                different keywords.
-              </Text>
-            ) : null
+            )
           }
         />
       )}

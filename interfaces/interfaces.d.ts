@@ -71,7 +71,7 @@ interface MovieDetails {
   video: boolean;
   vote_average: number;
   vote_count: number;
-  media_type: string;
+  media_type: 'movie';
 }
 
 interface TvShowDetails {
@@ -147,7 +147,7 @@ interface TvShowDetails {
   type: string;
   vote_average: number;
   vote_count: number;
-  media_type: string;
+  media_type: 'tv';
 }
 
 interface TrendingCardProps {

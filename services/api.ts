@@ -100,7 +100,7 @@ export const fetchMovieDetails = async (
     if (!response.ok) throw new Error('Failed to fetch movie details');
 
     const data = await response.json();
-    return data;
+    return { ...data, media_type: 'movie' };
   } catch (error) {
     console.log('Error fetching movie details:', error);
     throw error;
@@ -122,7 +122,7 @@ export const fetchTvShowDetails = async (
     if (!response.ok) throw new Error('Failed to fetch TV show details');
 
     const data = await response.json();
-    return data;
+    return { ...data, media_type: 'tv' };
   } catch (error) {
     console.log('Error fetching TV show details:', error);
     throw error;
